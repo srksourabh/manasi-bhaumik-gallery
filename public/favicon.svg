@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#f2f2f0"/>
+  <!-- Hand-drawn ink stamp inspired by Manasi Bhaumik's lotus & Kalighat eye motif -->
+  <path
+    d="M12 52C11 40 13 24 19 16C23 11 28 11 32 17C36 11 41 11 45 16C51 24 53 40 52 52H12Z"
+    fill="#111110"
+  />
+  <!-- Kalighat third-eye / lotus bindu -->
+  <path
+    d="M32 20C34.5 23 34.5 27 32 30C29.5 27 29.5 23 32 20Z"
+    fill="#f2f2f0"
+  />
+  <circle cx="32" cy="25" r="1.4" fill="#111110"/>
+  <!-- Expressive Kalighat eyes -->
+  <path
+    d="M19 35C22 32 26.5 32 29.5 35C26.5 38 22 38 19 35Z"
+    fill="#f2f2f0"
+  />
+  <circle cx="24.5" cy="35" r="2.1" fill="#111110"/>
+  <path
+    d="M34.5 35C37.5 32 42 32 45 35C42 38 37.5 38 34.5 35Z"
+    fill="#f2f2f0"
+  />
+  <circle cx="39.5" cy="35" r="2.1" fill="#111110"/>
+  <!-- Subtle MB monogram smile / brush stroke -->
+  <path
+    d="M26 44C28.5 46.5 35.5 46.5 38 44"
+    stroke="#f2f2f0"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+</svg>

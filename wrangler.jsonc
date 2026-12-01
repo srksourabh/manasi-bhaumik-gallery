@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "manasi-bhaumik-gallery",
+  "account_id": "284e2fb6036048cc75fd24df7712d03e",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "manasi-gallery-db",
+      "database_id": "cf1a47ec-63bd-419a-b6af-2318cbe2b819"
+    }
+  ]
+}
