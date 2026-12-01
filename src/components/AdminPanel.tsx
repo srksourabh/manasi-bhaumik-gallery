@@ -16,6 +16,7 @@ import type {
   CurrencyCode,
 } from '../types/artwork';
 import { analyzeImageWithAI, formatPrice } from '../utils/aiAnalyzer';
+import { AILabPage } from './ShopAndPages';
 
 interface AdminPanelProps {
   isLoggedIn: boolean;
@@ -62,6 +63,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [publishNotice, setPublishNotice] = useState('');
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [tempPrice, setTempPrice] = useState<number>(0);
+  const [adminTab, setAdminTab] = useState<'studio' | 'ailab'>('studio');
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -234,12 +236,37 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       <div className="admin-top-bar">
         <div>
           <span className="mono-xs muted">SIGNED IN AS MANASI BHAUMIK · 2027</span>
-          <h1>STUDIO ADMIN PANEL</h1>
+          <h1>ARTIST STUDIO PORTAL</h1>
         </div>
         <button className="social-pill" onClick={onLogout}>
           <LogOut size={14} /> Sign out
         </button>
       </div>
+
+      {/* Artist Portal Section Switcher: Studio Upload & Inventory | AI Lab */}
+      <div className="filter-pills" style={{ marginBottom: '2rem' }}>
+        <button
+          className={`filter-pill ${adminTab === 'studio' ? 'is-active' : ''}`}
+          onClick={() => setAdminTab('studio')}
+        >
+          STUDIO UPLOAD &amp; INVENTORY ({artworks.length})
+        </button>
+        <button
+          className={`filter-pill ${adminTab === 'ailab' ? 'is-active' : ''}`}
+          onClick={() => setAdminTab('ailab')}
+        >
+          2027 AI LAB &amp; TELEMETRY
+        </button>
+      </div>
+
+      {adminTab === 'ailab' ? (
+        <AILabPage
+          artworks={artworks}
+          currency={currency}
+          onSelectArtwork={onInspectArtwork}
+        />
+      ) : (
+        <>
 
       {/* Studio KPI Strip */}
       <div className="admin-kpi-grid">
@@ -486,6 +513,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         </section>
       </div>
+        </>
+      )}
     </div>
   );
 };

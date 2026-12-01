@@ -15,8 +15,8 @@ export type PageRoute =
   | 'home'
   | 'shop'
   | 'info'
-  | 'auctions'
   | 'wishlist'
+  | 'viewer'
   | 'admin'
   | 'product';
 
@@ -31,7 +31,7 @@ interface HeaderProps {
   onCurrencyChange: (c: CurrencyCode) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  isAdminLoggedIn: boolean;
+  isViewerLoggedIn: boolean;
 }
 
 const CURRENCIES: CurrencyCode[] = ['INR', 'USD', 'EUR'];
@@ -47,7 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
   onCurrencyChange,
   theme,
   onToggleTheme,
-  isAdminLoggedIn,
+  isViewerLoggedIn,
 }) => {
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -116,12 +116,6 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Info
           </button>
-          <button
-            className={`nav-link ${route === 'auctions' ? 'is-active' : ''}`}
-            onClick={() => onNavigate('auctions')}
-          >
-            AI Lab
-          </button>
 
           <div className="help-wrap">
             <button
@@ -154,10 +148,10 @@ export const Header: React.FC<HeaderProps> = ({
                   <button
                     onClick={() => {
                       setHelpOpen(false);
-                      onNavigate('admin');
+                      onNavigate('viewer');
                     }}
                   >
-                    Artist Admin Login →
+                    Viewer Sign In &amp; Shortlist →
                   </button>
                 </div>
               </div>
@@ -212,12 +206,12 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <button
-          className={`icon-btn ${route === 'admin' ? 'is-active' : ''}`}
-          onClick={() => onNavigate('admin')}
-          aria-label="Manasi Bhaumik Admin Panel"
-          title={isAdminLoggedIn ? 'Admin Panel (Signed in)' : 'Artist Sign In'}
+          className={`icon-btn ${route === 'viewer' ? 'is-active' : ''}`}
+          onClick={() => onNavigate('viewer')}
+          aria-label="Viewer Sign In & Shortlist"
+          title={isViewerLoggedIn ? 'Shortlist & Account (Signed in)' : 'Viewer Sign In'}
         >
-          {isAdminLoggedIn ? <ShieldCheck size={16} /> : <User size={16} />}
+          {isViewerLoggedIn ? <ShieldCheck size={16} /> : <User size={16} />}
         </button>
 
         <button

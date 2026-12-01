@@ -17,13 +17,45 @@ import { RotundaGallery } from './components/RotundaGallery';
 import { ProductDetail } from './components/ProductDetail';
 import { CartDrawer } from './components/CartDrawer';
 import { SearchModal } from './components/SearchModal';
-import { AILabPage, Footer, InfoPage, ShopIndex } from './components/ShopAndPages';
+import { Footer, InfoPage, ShopIndex } from './components/ShopAndPages';
 import { AdminPanel } from './components/AdminPanel';
+import { ViewerSignIn } from './components/ViewerSignIn';
+import type { ViewerProfile } from './components/ViewerSignIn';
 
 const STORAGE_ARTWORKS = 'manasi_2027_artworks_v1';
 const STORAGE_CART = 'manasi_2027_cart_v1';
 const STORAGE_WISHLIST = 'manasi_2027_wishlist_v1';
 const STORAGE_ADMIN = 'manasi_2027_admin_logged_in';
+const STORAGE_VIEWER = 'manasi_2027_viewer_v1';
+
+function routeFromPath(pathname: string): PageRoute {
+  const p = pathname.replace(/\/+$/, '') || '/';
+  if (p === '/admin') return 'admin';
+  if (p === '/sign-in') return 'viewer';
+  if (p === '/shop') return 'shop';
+  if (p === '/info') return 'info';
+  if (p === '/saved') return 'wishlist';
+  return 'home';
+}
+
+function pathFromRoute(r: PageRoute): string {
+  switch (r) {
+    case 'admin':
+      return '/admin';
+    case 'viewer':
+      return '/sign-in';
+    case 'shop':
+      return '/shop';
+    case 'info':
+      return '/info';
+    case 'wishlist':
+      return '/saved';
+    case 'product':
+      return '/shop';
+    default:
+      return '/';
+  }
+}
 
 export function App() {
   const [artworks, setArtworks] = useState<Artwork[]>(() => {
@@ -40,7 +72,9 @@ export function App() {
   });
 
   const [collections] = useState<CollectionInfo[]>(INITIAL_COLLECTIONS);
-  const [route, setRoute] = useState<PageRoute>('home');
+  const [route, setRoute] = useState<PageRoute>(() =>
+    routeFromPath(window.location.pathname)
+  );
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
   const [shopFilter, setShopFilter] = useState<string | null>(null);
 
@@ -70,6 +104,23 @@ export function App() {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => {
     return localStorage.getItem(STORAGE_ADMIN) === 'true';
   });
+
+  const [viewer, setViewer] = useState<ViewerProfile | null>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_VIEWER);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(routeFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -135,6 +186,10 @@ export function App() {
   const navigate = (nextRoute: PageRoute) => {
     setRoute(nextRoute);
     if (nextRoute !== 'shop') setShopFilter(null);
+    const nextPath = pathFromRoute(nextRoute);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -234,7 +289,7 @@ export function App() {
         onCurrencyChange={setCurrency}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-        isAdminLoggedIn={isAdminLoggedIn}
+        isViewerLoggedIn={!!viewer}
       />
 
       <main>
@@ -275,11 +330,22 @@ export function App() {
           />
         )}
 
-        {route === 'auctions' && (
-          <AILabPage
-            artworks={artworks}
+        {route === 'viewer' && (
+          <ViewerSignIn
+            viewer={viewer}
+            onSignIn={(profile) => {
+              setViewer(profile);
+              localStorage.setItem(STORAGE_VIEWER, JSON.stringify(profile));
+            }}
+            onSignOut={() => {
+              setViewer(null);
+              localStorage.removeItem(STORAGE_VIEWER);
+            }}
+            shortlistedArtworks={artworks.filter((a) => wishlistIds.includes(a.id))}
             currency={currency}
+            onRemoveShortlist={toggleSave}
             onSelectArtwork={openArtwork}
+            onBrowseShop={() => navigate('shop')}
           />
         )}
 
