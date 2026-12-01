@@ -14,6 +14,7 @@ import type {
   Artwork,
   CollectionInfo,
   CurrencyCode,
+  ItemType,
 } from '../types/artwork';
 import { analyzeImageWithAI, formatPrice } from '../utils/aiAnalyzer';
 import { AILabPage } from './ShopAndPages';
@@ -47,8 +48,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  // Add new photograph state
+  // Add new artwork state
   const [title, setTitle] = useState('');
+  const [artistName, setArtistName] = useState('Manasi Bhaumik');
+  const [itemType, setItemType] = useState<ItemType>('Painting');
   const [medium, setMedium] = useState('Acrylic & Ink on Archival Paper');
   const [collectionSlug, setCollectionSlug] = useState(
     collections[0]?.slug || 'its-2027-and-youre-in-the-studio'
@@ -133,6 +136,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       analyzedAt: new Date().toISOString().split('T')[0],
     };
 
+    const effectiveEditionSize = itemType === 'Photograph' ? Number(editionSize) || 25 : 1;
+
     const newArt: Artwork = {
       id: `art-${Date.now()}`,
       slug: title
@@ -140,19 +145,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, ''),
       title: title.trim(),
-      artist: 'Manasi Bhaumik',
+      artist: artistName.trim() || 'Manasi Bhaumik',
+      itemType,
       year: 2027,
       collectionSlug: col.slug,
       collectionTitle: col.title,
       src: imageSrc,
       ratio: aspectRatio,
       basePriceUSD: Number(priceUSD) || 80,
-      editionSize: Number(editionSize) || 25,
-      editionsRemaining: Number(editionSize) || 25,
+      editionSize: effectiveEditionSize,
+      editionsRemaining: effectiveEditionSize,
       medium: medium.trim() || 'Mixed Media on Paper',
       description:
         description.trim() ||
-        `${title.trim()} — a 2027 studio work by Manasi Bhaumik, catalogued with AI pigment and composition telemetry.`,
+        `${title.trim()} — a 2027 ${itemType.toLowerCase()} by ${artistName.trim() || 'Manasi Bhaumik'}, catalogued with AI pigment and composition telemetry.`,
       aiAnalysis: finalAnalysis,
       featured: true,
     };
@@ -329,6 +335,35 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
             <div className="form-row-2">
               <label>
+                <span className="mono-xs muted">ITEM TYPE</span>
+                <select
+                  value={itemType}
+                  onChange={(e) => {
+                    const t = e.target.value as ItemType;
+                    setItemType(t);
+                    if (t !== 'Photograph') setEditionSize(1);
+                    else if (editionSize === 1) setEditionSize(25);
+                  }}
+                >
+                  <option value="Painting">Painting (1-of-1 Unique)</option>
+                  <option value="Photograph">Photograph (Edition Prints)</option>
+                  <option value="Sculpture">Sculpture (1-of-1 Unique)</option>
+                </select>
+              </label>
+              <label>
+                <span className="mono-xs muted">ARTIST NAME</span>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Manasi Bhaumik"
+                  value={artistName}
+                  onChange={(e) => setArtistName(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="form-row-2">
+              <label>
                 <span className="mono-xs muted">ARTWORK TITLE</span>
                 <input
                   type="text"
@@ -365,12 +400,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 />
               </label>
               <label>
-                <span className="mono-xs muted">EDITION SIZE</span>
+                <span className="mono-xs muted">
+                  {itemType === 'Photograph' ? 'EDITION SIZE' : 'EDITION (LOCKED)'}
+                </span>
                 <input
                   type="number"
                   min={1}
-                  required
-                  value={editionSize}
+                  disabled={itemType !== 'Photograph'}
+                  value={itemType === 'Photograph' ? editionSize : 1}
                   onChange={(e) => setEditionSize(Number(e.target.value))}
                 />
               </label>
@@ -455,7 +492,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="inv-info">
                   <span className="inv-title">{art.title}</span>
                   <span className="mono-xs muted">
-                    {art.collectionTitle} · AI {art.aiAnalysis.compositionScore}/100
+                    {art.artist} · {art.itemType} · AI {art.aiAnalysis.compositionScore}/100
                   </span>
                   <div className="inv-price-line">
                     {editingPriceId === art.id ? (

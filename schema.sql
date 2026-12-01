@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS artworks (
   slug TEXT NOT NULL,
   title TEXT NOT NULL,
   artist TEXT NOT NULL,
+  item_type TEXT NOT NULL DEFAULT 'Painting',
   year INTEGER NOT NULL,
   collection_slug TEXT NOT NULL,
   collection_title TEXT NOT NULL,

@@ -119,11 +119,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 <div className="search-art-meta">
                   <span className="search-art-title">{art.title}</span>
                   <span className="mono-xs muted">
-                    {art.aiAnalysis.styleClassification}
+                    {art.artist} · {art.itemType}
                   </span>
                 </div>
                 <div className="search-art-right">
-                  <span>From {formatPrice(art.basePriceUSD, currency)}</span>
+                  <span>
+                    {art.itemType === 'Photograph' ? 'From ' : ''}
+                    {formatPrice(art.basePriceUSD, currency)}
+                  </span>
                   <span className="mono-xs">
                     <Sparkles size={10} /> {art.aiAnalysis.compositionScore}
                   </span>

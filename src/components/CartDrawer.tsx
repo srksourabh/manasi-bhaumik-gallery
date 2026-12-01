@@ -104,25 +104,31 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </span>
                     </div>
                     <p className="cart-item-variant">
-                      {item.paper} · {item.size} · {item.signature} · {item.frame}
-                      {item.frameColor ? ` (${item.frameColor})` : ''}
+                      {item.artist} · {item.itemType}
+                      {item.itemType === 'Photograph' && item.paper
+                        ? ` · ${item.paper} · ${item.size} · ${item.signature} · ${item.frame}${item.frameColor ? ` (${item.frameColor})` : ''}`
+                        : ' · 1 of 1 Original Piece'}
                     </p>
                     <div className="cart-item-actions">
-                      <div className="mini-stepper">
-                        <button
-                          onClick={() => onUpdateQty(item.id, -1)}
-                          aria-label="Decrease quantity"
-                        >
-                          −
-                        </button>
-                        <span>{item.quantity}</span>
-                        <button
-                          onClick={() => onUpdateQty(item.id, 1)}
-                          aria-label="Increase quantity"
-                        >
-                          +
-                        </button>
-                      </div>
+                      {item.itemType === 'Photograph' ? (
+                        <div className="mini-stepper">
+                          <button
+                            onClick={() => onUpdateQty(item.id, -1)}
+                            aria-label="Decrease quantity"
+                          >
+                            −
+                          </button>
+                          <span>{item.quantity}</span>
+                          <button
+                            onClick={() => onUpdateQty(item.id, 1)}
+                            aria-label="Increase quantity"
+                          >
+                            +
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="mono-xs muted">QTY: 1 (UNIQUE)</span>
+                      )}
                       <button
                         className="remove-link"
                         onClick={() => onRemove(item.id)}

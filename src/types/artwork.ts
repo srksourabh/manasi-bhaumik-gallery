@@ -1,5 +1,7 @@
 export type CurrencyCode = 'INR' | 'USD' | 'EUR';
 
+export type ItemType = 'Painting' | 'Photograph' | 'Sculpture';
+
 export interface AIAnalysis {
   styleClassification: string;
   dominantPalette: { hex: string; name: string }[];
@@ -17,6 +19,7 @@ export interface Artwork {
   slug: string;
   title: string;
   artist: string;
+  itemType: ItemType;
   year: number;
   collectionSlug: string;
   collectionTitle: string;
@@ -56,12 +59,14 @@ export interface CartItem {
   id: string; // unique key: artworkId + options
   artworkId: string;
   title: string;
+  artist: string;
+  itemType: ItemType;
   src: string;
   collectionTitle: string;
-  paper: PaperOption;
-  size: SizeOption;
-  signature: SignatureOption;
-  frame: FrameOption;
+  paper?: PaperOption;
+  size?: SizeOption;
+  signature?: SignatureOption;
+  frame?: FrameOption;
   frameColor?: FrameColorOption;
   unitPriceUSD: number;
   quantity: number;

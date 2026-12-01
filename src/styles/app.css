@@ -1366,6 +1366,10 @@ li[data-shown] .row-price {
   margin: 1.5rem 0;
 }
 
+.pdp-buy-row-single {
+  margin: 1.5rem 0;
+}
+
 .qty-stepper {
   display: flex;
   align-items: center;

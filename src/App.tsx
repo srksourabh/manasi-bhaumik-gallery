@@ -213,26 +213,30 @@ export function App() {
 
   const addToBag = (payload: {
     artwork: Artwork;
-    paper: PaperOption;
-    size: SizeOption;
-    signature: SignatureOption;
-    frame: FrameOption;
+    paper?: PaperOption;
+    size?: SizeOption;
+    signature?: SignatureOption;
+    frame?: FrameOption;
     frameColor?: FrameColorOption;
     unitPriceUSD: number;
     quantity: number;
   }) => {
-    const key = [
-      payload.artwork.id,
-      payload.paper,
-      payload.size,
-      payload.signature,
-      payload.frame,
-      payload.frameColor || '',
-    ].join('|');
+    const isPhotograph = payload.artwork.itemType === 'Photograph';
+    const key = isPhotograph
+      ? [
+          payload.artwork.id,
+          payload.paper,
+          payload.size,
+          payload.signature,
+          payload.frame,
+          payload.frameColor || '',
+        ].join('|')
+      : `${payload.artwork.id}|unique`;
 
     setCart((prev) => {
       const existing = prev.find((i) => i.id === key);
       if (existing) {
+        if (!isPhotograph) return prev; // Unique 1-of-1 painting/sculpture cannot exceed 1
         return prev.map((i) =>
           i.id === key ? { ...i, quantity: i.quantity + payload.quantity } : i
         );
@@ -243,6 +247,8 @@ export function App() {
           id: key,
           artworkId: payload.artwork.id,
           title: payload.artwork.title,
+          artist: payload.artwork.artist,
+          itemType: payload.artwork.itemType || 'Painting',
           src: payload.artwork.src,
           collectionTitle: payload.artwork.collectionTitle,
           paper: payload.paper,
@@ -251,7 +257,7 @@ export function App() {
           frame: payload.frame,
           frameColor: payload.frameColor,
           unitPriceUSD: payload.unitPriceUSD,
-          quantity: payload.quantity,
+          quantity: isPhotograph ? payload.quantity : 1,
         },
       ];
     });
@@ -261,9 +267,11 @@ export function App() {
   const updateCartQty = (id: string, delta: number) => {
     setCart((prev) =>
       prev
-        .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity + delta } : item
-        )
+        .map((item) => {
+          if (item.id !== id) return item;
+          if (item.itemType !== 'Photograph' && delta > 0) return item;
+          return { ...item, quantity: item.quantity + delta };
+        })
         .filter((item) => item.quantity > 0)
     );
   };

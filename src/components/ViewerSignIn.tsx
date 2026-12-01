@@ -129,10 +129,13 @@ export const ViewerSignIn: React.FC<ViewerSignInProps> = ({
                   </button>
                 </div>
                 <span className="mono-xs muted">
-                  {art.collectionTitle.toUpperCase()}
+                  {art.artist} · {art.itemType.toUpperCase()}
                 </span>
                 <div className="shop-card-foot">
-                  <strong>From {formatPrice(art.basePriceUSD, currency)}</strong>
+                  <strong>
+                    {art.itemType === 'Photograph' ? 'From ' : ''}
+                    {formatPrice(art.basePriceUSD, currency)}
+                  </strong>
                   <button
                     className="mini-view-link"
                     onClick={() => onSelectArtwork(art)}

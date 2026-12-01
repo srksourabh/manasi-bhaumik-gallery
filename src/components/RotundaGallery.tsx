@@ -886,8 +886,8 @@ export const RotundaGallery: React.FC<RotundaGalleryProps> = ({
                         <span className="row-meta">
                           <span className="row-title">{art.title}</span>
                           <span className="row-tag">
-                            {art.collectionTitle.toUpperCase()} · AI SCORE{' '}
-                            {art.aiAnalysis.compositionScore}/100
+                            {art.artist.toUpperCase()} · {art.itemType.toUpperCase()} ·{' '}
+                            {art.collectionTitle.toUpperCase()}
                           </span>
                         </span>
                         <span className="row-price">

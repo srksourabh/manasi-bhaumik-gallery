@@ -8,6 +8,7 @@ interface ArtworkRow {
   slug: string;
   title: string;
   artist: string;
+  item_type?: string;
   year: number;
   collection_slug: string;
   collection_title: string;
@@ -28,6 +29,7 @@ function rowToArtwork(r: ArtworkRow) {
     slug: r.slug,
     title: r.title,
     artist: r.artist,
+    itemType: r.item_type || 'Painting',
     year: r.year,
     collectionSlug: r.collection_slug,
     collectionTitle: r.collection_title,
@@ -71,8 +73,8 @@ export default {
       const list = body.artworks || [];
       const stmt = env.DB.prepare(
         `INSERT OR IGNORE INTO artworks
-        (id, slug, title, artist, year, collection_slug, collection_title, src, ratio, base_price_usd, edition_size, editions_remaining, medium, description, ai_analysis_json, featured)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        (id, slug, title, artist, item_type, year, collection_slug, collection_title, src, ratio, base_price_usd, edition_size, editions_remaining, medium, description, ai_analysis_json, featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );
       const batch = list.map((a) =>
         stmt.bind(
@@ -80,6 +82,7 @@ export default {
           a.slug,
           a.title,
           a.artist,
+          a.itemType || 'Painting',
           a.year,
           a.collectionSlug,
           a.collectionTitle,
@@ -102,14 +105,15 @@ export default {
       const a = (await request.json()) as any;
       await env.DB.prepare(
         `INSERT INTO artworks
-        (id, slug, title, artist, year, collection_slug, collection_title, src, ratio, base_price_usd, edition_size, editions_remaining, medium, description, ai_analysis_json, featured)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        (id, slug, title, artist, item_type, year, collection_slug, collection_title, src, ratio, base_price_usd, edition_size, editions_remaining, medium, description, ai_analysis_json, featured)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
         .bind(
           a.id,
           a.slug,
           a.title,
           a.artist,
+          a.itemType || 'Painting',
           a.year,
           a.collectionSlug,
           a.collectionTitle,

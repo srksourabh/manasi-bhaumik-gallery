@@ -30,10 +30,10 @@ interface ProductDetailProps {
   onSelectArtwork: (art: Artwork) => void;
   onAddToBag: (payload: {
     artwork: Artwork;
-    paper: PaperOption;
-    size: SizeOption;
-    signature: SignatureOption;
-    frame: FrameOption;
+    paper?: PaperOption;
+    size?: SizeOption;
+    signature?: SignatureOption;
+    frame?: FrameOption;
     frameColor?: FrameColorOption;
     unitPriceUSD: number;
     quantity: number;
@@ -85,28 +85,40 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
   const [openAccordion, setOpenAccordion] = useState<string | null>('ai');
   const [roomModalOpen, setRoomModalOpen] = useState(false);
 
-  const unitPriceUSD = Math.round(
-    artwork.basePriceUSD * SIZE_MULTIPLIER[size] +
-      PAPER_DELTA[paper] +
-      SIGNATURE_DELTA[signature] +
-      FRAME_DELTA[frame]
-  );
+  const isPhotograph = artwork.itemType === 'Photograph';
+
+  const unitPriceUSD = isPhotograph
+    ? Math.round(
+        artwork.basePriceUSD * SIZE_MULTIPLIER[size] +
+          PAPER_DELTA[paper] +
+          SIGNATURE_DELTA[signature] +
+          FRAME_DELTA[frame]
+      )
+    : artwork.basePriceUSD;
 
   const related = allArtworks
     .filter((a) => a.id !== artwork.id)
     .slice(0, 4);
 
   const handleAdd = () => {
-    onAddToBag({
-      artwork,
-      paper,
-      size,
-      signature,
-      frame,
-      frameColor: frame !== 'Unframed' ? frameColor : undefined,
-      unitPriceUSD,
-      quantity,
-    });
+    if (isPhotograph) {
+      onAddToBag({
+        artwork,
+        paper,
+        size,
+        signature,
+        frame,
+        frameColor: frame !== 'Unframed' ? frameColor : undefined,
+        unitPriceUSD,
+        quantity,
+      });
+    } else {
+      onAddToBag({
+        artwork,
+        unitPriceUSD,
+        quantity: 1,
+      });
+    }
     setAddedFlash(true);
     setTimeout(() => setAddedFlash(false), 1800);
   };
@@ -236,125 +248,136 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({
           <div className="pdp-price-bar">
             <span className="pdp-price">{formatPrice(unitPriceUSD, currency)}</span>
             <span className="mono-xs muted">
-              LIMITED EDITION OF {artwork.editionSize} ({artwork.editionsRemaining}{' '}
-              LEFT)
+              {isPhotograph
+                ? `LIMITED EDITION OF ${artwork.editionSize} (${artwork.editionsRemaining} LEFT)`
+                : `1 OF 1 UNIQUE ${artwork.itemType.toUpperCase()} · ORIGINAL PIECE`}
             </span>
           </div>
 
-          {/* Paper Selector */}
-          <div className="option-group">
-            <label className="option-label">
-              PAPER: <strong>{paper}</strong>
-            </label>
-            <div className="chip-row">
-              {(Object.keys(PAPER_DELTA) as PaperOption[]).map((p) => (
-                <button
-                  key={p}
-                  className={`option-chip ${paper === p ? 'is-selected' : ''}`}
-                  onClick={() => setPaper(p)}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Size Selector */}
-          <div className="option-group">
-            <label className="option-label">
-              SIZE: <strong>{size}</strong>
-            </label>
-            <div className="chip-row">
-              {(Object.keys(SIZE_MULTIPLIER) as SizeOption[]).map((s) => (
-                <button
-                  key={s}
-                  className={`option-chip ${size === s ? 'is-selected' : ''}`}
-                  onClick={() => setSize(s)}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Signature Selector */}
-          <div className="option-group">
-            <label className="option-label">
-              SIGNATURE: <strong>{signature}</strong>
-            </label>
-            <div className="chip-row">
-              {(Object.keys(SIGNATURE_DELTA) as SignatureOption[]).map((sig) => (
-                <button
-                  key={sig}
-                  className={`option-chip ${signature === sig ? 'is-selected' : ''}`}
-                  onClick={() => setSignature(sig)}
-                >
-                  {sig}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Frame Selector */}
-          <div className="option-group">
-            <label className="option-label">
-              FRAME: <strong>{frame}</strong>
-            </label>
-            <div className="frame-grid">
-              {(Object.keys(FRAME_DELTA) as FrameOption[]).map((f) => (
-                <button
-                  key={f}
-                  className={`frame-card ${frame === f ? 'is-selected' : ''}`}
-                  onClick={() => setFrame(f)}
-                >
-                  <div className={`frame-mini-preview mode-${f.replace(/\s+/g, '-').toLowerCase()}`}>
-                    <img src={artwork.src} alt="" />
-                  </div>
-                  <span>{f.toUpperCase()}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Conditional Frame Color */}
-          {frame !== 'Unframed' && (
-            <div className="option-group">
-              <label className="option-label">
-                FRAME COLOUR: <strong>{frameColor}</strong>
-              </label>
-              <div className="chip-row">
-                {(['Black', 'White'] as FrameColorOption[]).map((fc) => (
-                  <button
-                    key={fc}
-                    className={`option-chip ${frameColor === fc ? 'is-selected' : ''}`}
-                    onClick={() => setFrameColor(fc)}
-                  >
-                    {fc}
-                  </button>
-                ))}
+          {isPhotograph && (
+            <>
+              {/* Paper Selector */}
+              <div className="option-group">
+                <label className="option-label">
+                  PAPER: <strong>{paper}</strong>
+                </label>
+                <div className="chip-row">
+                  {(Object.keys(PAPER_DELTA) as PaperOption[]).map((p) => (
+                    <button
+                      key={p}
+                      className={`option-chip ${paper === p ? 'is-selected' : ''}`}
+                      onClick={() => setPaper(p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+
+              {/* Size Selector */}
+              <div className="option-group">
+                <label className="option-label">
+                  SIZE: <strong>{size}</strong>
+                </label>
+                <div className="chip-row">
+                  {(Object.keys(SIZE_MULTIPLIER) as SizeOption[]).map((s) => (
+                    <button
+                      key={s}
+                      className={`option-chip ${size === s ? 'is-selected' : ''}`}
+                      onClick={() => setSize(s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Signature Selector */}
+              <div className="option-group">
+                <label className="option-label">
+                  SIGNATURE: <strong>{signature}</strong>
+                </label>
+                <div className="chip-row">
+                  {(Object.keys(SIGNATURE_DELTA) as SignatureOption[]).map((sig) => (
+                    <button
+                      key={sig}
+                      className={`option-chip ${signature === sig ? 'is-selected' : ''}`}
+                      onClick={() => setSignature(sig)}
+                    >
+                      {sig}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Frame Selector */}
+              <div className="option-group">
+                <label className="option-label">
+                  FRAME: <strong>{frame}</strong>
+                </label>
+                <div className="frame-grid">
+                  {(Object.keys(FRAME_DELTA) as FrameOption[]).map((f) => (
+                    <button
+                      key={f}
+                      className={`frame-card ${frame === f ? 'is-selected' : ''}`}
+                      onClick={() => setFrame(f)}
+                    >
+                      <div className={`frame-mini-preview mode-${f.replace(/\s+/g, '-').toLowerCase()}`}>
+                        <img src={artwork.src} alt="" />
+                      </div>
+                      <span>{f.toUpperCase()}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Conditional Frame Color */}
+              {frame !== 'Unframed' && (
+                <div className="option-group">
+                  <label className="option-label">
+                    FRAME COLOUR: <strong>{frameColor}</strong>
+                  </label>
+                  <div className="chip-row">
+                    {(['Black', 'White'] as FrameColorOption[]).map((fc) => (
+                      <button
+                        key={fc}
+                        className={`option-chip ${frameColor === fc ? 'is-selected' : ''}`}
+                        onClick={() => setFrameColor(fc)}
+                      >
+                        {fc}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
-          {/* Quantity + ADD TO BAG */}
-          <div className="pdp-buy-row">
-            <div className="qty-stepper">
-              <button
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
-              >
-                −
-              </button>
-              <span>{quantity}</span>
-              <button
-                onClick={() => setQuantity((q) => q + 1)}
-                aria-label="Increase quantity"
-              >
-                +
-              </button>
-            </div>
+          {/* Quantity (Photographs only) + ADD TO BAG */}
+          <div className={isPhotograph ? 'pdp-buy-row' : 'pdp-buy-row-single'}>
+            {isPhotograph && (
+              <div className="qty-stepper">
+                <button
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <span>{quantity}</span>
+                <button
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+            )}
             <button className="add-bag-cta" onClick={handleAdd}>
-              {addedFlash ? 'ADDED TO BAG ✓' : 'ADD TO BAG'}
+              {addedFlash
+                ? 'ADDED TO BAG ✓'
+                : isPhotograph
+                  ? 'ADD TO BAG'
+                  : 'ADD UNIQUE PIECE TO BAG'}
             </button>
           </div>
 
