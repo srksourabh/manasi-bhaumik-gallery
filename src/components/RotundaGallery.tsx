@@ -387,16 +387,26 @@ export const RotundaGallery: React.FC<RotundaGalleryProps> = ({
     };
 
     jumpRef.current = (dirn: -1 | 1) => {
-      let r = Math.round(walk.target / G);
-      const c = placeAt(r).colIdx;
+      const currentR = Math.round((walk.target + 0.28) / G);
+      const currentCol = placeAt(currentR).colIdx;
+      const targetCol =
+        (currentCol + dirn + collections.length) % collections.length;
+
+      let r = currentR;
       if (dirn > 0) {
-        while (placeAt(r).colIdx === c) r++;
+        r += 1;
+        while (placeAt(r).colIdx !== targetCol || !placeAt(r).outer.plaque) {
+          r++;
+          if (r - currentR > P + 2) break;
+        }
       } else {
-        while (placeAt(r).colIdx === c) r--;
-        const e = placeAt(r).colIdx;
-        while (placeAt(r - 1).colIdx === e) r--;
+        r -= 1;
+        while (placeAt(r).colIdx !== targetCol || !placeAt(r).outer.plaque) {
+          r--;
+          if (currentR - r > P + 2) break;
+        }
       }
-      walk.target = r * G - 0.3;
+      walk.target = r * G - 0.28;
       walk.moved = performance.now();
       setFocus(null);
     };
