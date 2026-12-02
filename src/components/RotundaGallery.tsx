@@ -139,7 +139,7 @@ export const RotundaGallery: React.FC<RotundaGalleryProps> = ({
 
     const scene = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(
-      62,
+      window.innerWidth < 720 ? 72 : 62,
       window.innerWidth / window.innerHeight,
       0.1,
       60
@@ -557,6 +557,7 @@ export const RotundaGallery: React.FC<RotundaGalleryProps> = ({
       const w = window.innerWidth;
       const h = window.innerHeight;
       renderer.setSize(w, h, false);
+      cam.fov = w < 720 ? 72 : 62;
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
     };

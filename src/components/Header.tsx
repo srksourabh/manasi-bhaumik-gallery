@@ -8,6 +8,8 @@ import {
   ShoppingBag,
   ChevronDown,
   ShieldCheck,
+  Menu,
+  X,
 } from 'lucide-react';
 import type { CurrencyCode } from '../types/artwork';
 
@@ -50,6 +52,13 @@ export const Header: React.FC<HeaderProps> = ({
   isViewerLoggedIn,
 }) => {
   const [helpOpen, setHelpOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const go = (r: PageRoute) => {
+    setMobileMenuOpen(false);
+    setHelpOpen(false);
+    onNavigate(r);
+  };
 
   return (
     <header className="site-header">
@@ -222,7 +231,62 @@ export const Header: React.FC<HeaderProps> = ({
           <ShoppingBag size={16} />
           <span className="bag-count">( {cartCount} )</span>
         </button>
+
+        <button
+          className="icon-btn mobile-menu-btn"
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileMenuOpen}
+        >
+          {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
       </div>
+
+      {mobileMenuOpen && (
+        <div className="mobile-nav-drawer" role="dialog" aria-label="Mobile navigation">
+          <nav className="mobile-nav-links">
+            <button
+              className={`mobile-nav-link ${route === 'home' ? 'is-active' : ''}`}
+              onClick={() => go('home')}
+            >
+              Index
+            </button>
+            <button
+              className={`mobile-nav-link ${route === 'shop' ? 'is-active' : ''}`}
+              onClick={() => go('shop')}
+            >
+              Shop
+            </button>
+            <button
+              className={`mobile-nav-link ${route === 'info' ? 'is-active' : ''}`}
+              onClick={() => go('info')}
+            >
+              Info
+            </button>
+            <button
+              className={`mobile-nav-link ${route === 'viewer' ? 'is-active' : ''}`}
+              onClick={() => go('viewer')}
+            >
+              {isViewerLoggedIn ? 'Shortlist & Account' : 'Viewer Sign In'}
+            </button>
+          </nav>
+
+          <div className="mobile-nav-meta">
+            <span className="mono-xs muted">CURRENCY</span>
+            <div className="chip-row">
+              {CURRENCIES.map((c) => (
+                <button
+                  key={c}
+                  className={`option-chip ${currency === c ? 'is-selected' : ''}`}
+                  onClick={() => onCurrencyChange(c)}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
